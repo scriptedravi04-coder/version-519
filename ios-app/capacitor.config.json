@@ -1,0 +1,45 @@
+{
+  "appId": "com.ybex.app",
+  "appName": "Ybex",
+  "webDir": "../dist/client",
+  "backgroundColor": "#F2F2F7",
+  "ios": {
+    "scheme": "Ybex",
+    "contentInset": "never",
+    "backgroundColor": "#F2F2F7",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "server": {
+    "iosScheme": "capacitor",
+    "allowNavigation": [
+      "ybexapp.ai.studio",
+      "ybexmedia.in",
+      "*.ybexmedia.in",
+      "checkout.razorpay.com",
+      "api.razorpay.com",
+      "*.razorpay.com"
+    ]
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 0,
+      "launchAutoHide": true,
+      "backgroundColor": "#9B00FF",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "overlaysWebView": true,
+      "style": "LIGHT"
+    },
+    "PushNotifications": {
+      "presentationOptions": [
+        "badge"
+      ]
+    },
+    "Keyboard": {
+      "resize": "native",
+      "resizeOnFullScreen": true,
+      "style": "LIGHT"
+    }
+  }
+}

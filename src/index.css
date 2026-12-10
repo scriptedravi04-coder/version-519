@@ -1,0 +1,949 @@
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap");
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap');
+
+@import "tailwindcss";
+
+/* v396 (Ravi: "₹1,00,000 ka font badal gaya"): the Diwali poster's Rye font ships with the app (public/fonts, SIL OFL) —
+   from Google it often arrived after the 5-second poster was already gone, so phones showed Georgia instead. */
+@font-face {
+  font-family: "Rye";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/rye-latin-400.woff2") format("woff2");
+}
+/* Session 37: animate-in / fade-in / zoom-in-95 / slide-in-from-* were used in ~90 places but
+   Tailwind v4 has no such classes without this plugin, so those popups appeared with no motion. */
+@import "tw-animate-css";
+
+@variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'DM Sans', sans-serif;
+  --font-heading: 'DM Sans', sans-serif;
+  --font-mono: 'DM Sans', sans-serif;
+  --font-mono-dm: 'DM Sans', sans-serif;
+  --color-foreground: var(--text-primary);
+  --color-background: var(--bg-base);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-card: var(--bg-card);
+  --color-border-subtle: var(--border-default);
+}
+
+:root {
+  --bg-base: #F2F2F7;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F9F9FB;
+  --bg-card: #FFFFFF;
+  --text-primary: #0A0A0A;
+  --text-secondary: #5F6672; /* v403 A11Y-1: was #6B7280 (4.3:1 on the grey page) */
+  --text-tertiary: #6E6E7A; /* v403 A11Y-1: was #ABABAB (2.3:1) */
+  --violet: #7C3AED;
+  --violet-bright: #9F62FF;
+  --violet-hover: #6D28D9;
+  --violet-glow: rgba(124, 58, 237, 0.1);
+  --violet-soft: #F5F0FF;
+  --violet-border: #DDD6FE;
+  --border-default: #F0F0F0;
+  --border-strong: #E5E5E2;
+  --green: #059669;
+  --green-bg: #F0FDF4;
+  --emerald: #059669;
+  --emerald-hover: #047857;
+  --emerald-glow: rgba(5, 150, 105, 0.15);
+  --emerald-soft: #ECFDF5;
+  --warning-text: #D97706;
+  --warning-bg: #FFFBEB;
+  --red: #DC2626;
+  /* v452 (UI audit 26/28): these names were used in screens but never defined, so inputs, borders and
+     hover colours came out transparent. Kept as aliases of the real tokens. */
+  --bg-primary: var(--bg-surface);
+  --bg-secondary: var(--bg-base);
+  --violet-dark: var(--violet-hover);
+  --border-subtle: #E5E5EA;
+}
+
+* {
+  font-family: 'DM Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  border-color: var(--border-default);
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: 'DM Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+::selection { background-color: var(--violet); color: white; }
+
+/* Background atmospheric effects */
+.bg-noise {
+  position: relative;
+}
+.mask-image-radial-center {
+  mask-image: radial-gradient(circle at center, black, transparent 70%);
+  -webkit-mask-image: radial-gradient(circle at center, black, transparent 70%);
+}
+.bg-noise::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(124, 58, 237, 0.08), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 70%, rgba(124, 58, 237, 0.04), transparent 70%);
+}
+
+.violet-glow {
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.2) 0%, transparent 70%);
+  filter: blur(60px);
+}
+
+.font-heading {
+  font-family: 'DM Sans', sans-serif;
+}
+
+.font-display {
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+/* Hide native glitchy fullscreen and 3-dots overflow buttons on protected video elements */
+.protected-video-el::-webkit-media-controls-fullscreen-button,
+.protected-video-el::-webkit-media-controls-overflow-button,
+.protected-video-el::-internal-media-controls-overflow-button,
+.protected-video-el::-webkit-media-controls-picture-in-picture-button {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.font-mono { font-family: 'DM Sans', 'Inter', sans-serif !important; }
+
+/* Buttons */
+.btn-primary {
+  background: linear-gradient(135deg, var(--violet) 0%, #5B3EE0 100%);
+  color: white;
+  padding: 0.875rem 1.625rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-radius: 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 6px 24px var(--violet-glow), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 32px var(--violet-glow), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+.btn-primary:active {
+  transform: translateY(0.5px) scale(0.96);
+  opacity: 0.92;
+}
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.btn-secondary {
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+  padding: 0.875rem 1.625rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border-radius: 0.875rem;
+  border: 1px solid var(--border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all 0.25s;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.btn-secondary:hover {
+  background-color: var(--bg-surface);
+  border-color: var(--violet-border);
+}
+.btn-secondary:active {
+  transform: scale(0.96);
+  opacity: 0.92;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 0.5rem 1rem;
+  font-weight: 500;
+  font-size: 0.875rem;
+  border-radius: 0.5rem;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.btn-ghost:hover { color: var(--text-primary); background: var(--bg-elevated); }
+.btn-ghost:active { transform: scale(0.95); }
+
+/* Creator Cards Specific */
+.creator-card{
+  position:relative;
+  width:100%;
+  aspect-ratio:3 / 4;
+  border-radius:24px;
+  overflow:hidden;
+  cursor:pointer;
+  border:1px solid var(--border-default);
+  background:var(--bg-card);
+  box-shadow:0 18px 44px rgba(0,0,0,0.1), 0 0 0 1px var(--border-default) inset, 0 20px 60px -20px var(--violet-glow);
+  transition:transform 0.3s ease, box-shadow 0.3s ease;
+  will-change:transform;
+}
+.creator-card:hover{
+  transform:translateY(-8px) scale(1.02);
+  box-shadow:0 28px 60px rgba(0,0,0,0.15), 0 0 0 1px var(--border-strong) inset, 0 32px 80px -16px var(--violet-glow);
+}
+.creator-bg{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;transition:transform 0.6s ease;
+}
+.creator-card:hover .creator-bg{transform:scale(1.06);}
+.creator-bg-fallback{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:var(--bg-elevated);font-family:'DM Sans', sans-serif;
+  font-size:72px;font-weight:600;color:var(--text-tertiary);z-index:0;
+}
+.creator-card::after{
+  content:'';
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg, transparent 0%, transparent 50%, rgba(0,0,0,0.6) 85%, rgba(0,0,0,0.9) 100%);
+  opacity: 1;
+}
+.creator-overlay{
+  position:absolute;left:0;right:0;bottom:0;top:0;z-index:2;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:22px 22px 20px;
+}
+.creator-name{
+  font-family: var(--font-heading, 'DM Sans', sans-serif);
+  font-size:22px;line-height:1.1;font-weight:600;letter-spacing:-0.02em;
+  color:#ffffff;
+  margin:0 0 2px 0;
+}
+.creator-reach-block{
+  /* v378: sits on the "Followers" line, above the niche / city row, so a city never runs into "AVERAGE REACH" */
+  position:absolute;bottom:46px;right:18px;z-index:5;
+  display:flex;flex-direction:column;align-items:flex-end;pointer-events:none;
+}
+.creator-reach-block .crb-num{
+  font-family: 'DM Sans', 'Inter', sans-serif;
+  font-size:20px;font-weight:600;color:#ffffff;line-height:1.1;
+  letter-spacing:-0.02em;
+}
+.creator-reach-block .crb-label{
+  font-size:10px;font-weight:600;color:rgba(255,255,255,0.7);
+  text-transform:uppercase;letter-spacing:0.02em;margin-top:1px;
+}
+.creator-meta{font-size:13px;color:rgba(255,255,255,0.85);line-height:1.5;}
+.creator-meta strong{color:#ffffff;font-weight:600;}
+.creator-niche-pill{
+  display:inline-block;
+  font-size:11px;font-weight:600;color:var(--text-primary);
+  background:var(--bg-elevated);
+  border:1px solid var(--border-default);
+  border-radius:999px;padding:2px 10px;
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+  flex-shrink:0;
+}
+/* v378: "Delhi" ran into "AVERAGE REACH" — more room for the reach block, city cut with … instead */
+.creator-location-row{display:flex;align-items:center;gap:7px;margin-top:2px;min-width:0;}
+.creator-location{  display:flex;align-items:center;gap:5px;font-size:12.5px;  color:rgba(255,255,255,0.85);  white-space:nowrap;}
+
+/* Inputs */
+.input-field {
+  width: 100%;
+  padding: 0.875rem 1.125rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  border-radius: 0.75rem;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  outline: none;
+  transition: all 0.15s;
+}
+.input-field::placeholder { color: #9A9AA3; }
+.input-field:focus {
+  border-color: var(--violet);
+  box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.18);
+}
+
+/* Cards */
+.card-dark {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-default);
+  border-radius: 1.25rem;
+  padding: 1.5rem;
+  transition: all 0.3s;
+}
+.card-dark:hover {
+  border-color: var(--violet-border);
+  background-color: var(--bg-elevated);
+}
+
+.card-elevated {
+  background: linear-gradient(180deg, var(--bg-elevated) 0%, var(--bg-base) 100%);
+  border: 1px solid var(--border-default);
+  border-radius: 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.card-elevated::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--violet), transparent);
+  opacity: 0.5;
+}
+
+/* Tags */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.875rem;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.pill-violet {
+  background: var(--violet-soft);
+  color: var(--violet-bright);
+  border: 1px solid var(--violet-border);
+}
+.pill-gray {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-default);
+}
+.pill-live {
+  background: rgba(239, 68, 68, 0.1);
+  color: #FF6B6B;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.icon-bubble {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--violet-soft);
+  color: var(--violet-bright);
+  border: 1px solid var(--violet-border);
+}
+
+.label-mini {
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--violet-bright);
+}
+
+.divider { height: 1px; background-color: var(--border-default); width: 100%; }
+
+/* Animations */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.anim-fade-up { animation: fadeUp 0.6s ease-out both; }
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.marquee-track { animation: marquee 40s linear infinite; }
+
+@keyframes marquee-vertical-up {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-50%); }
+}
+@keyframes marquee-vertical-down {
+  0% { transform: translateY(-50%); }
+  100% { transform: translateY(0); }
+}
+.marquee-col-up {
+  display: flex;
+  flex-direction: column;
+  animation: marquee-vertical-up 35s linear infinite;
+}
+.marquee-col-down {
+  display: flex;
+  flex-direction: column;
+  animation: marquee-vertical-down 35s linear infinite;
+}
+.marquee-col-container:hover .marquee-col-up,
+.marquee-col-container:hover .marquee-col-down {
+  animation-play-state: paused;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+  50% { opacity: 0.7; box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+}
+.live-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #EF4444;
+  animation: pulse-dot 2s infinite;
+}
+
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 30px var(--violet-glow); }
+  50% { box-shadow: 0 0 60px var(--violet-glow); }
+}
+.glow-violet { animation: glow-pulse 4s ease-in-out infinite; }
+
+@keyframes float-orb {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(20px, -20px) scale(1.05); }
+}
+.orb { animation: float-orb 8s ease-in-out infinite; }
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes blink-eye {
+  0%, 92%, 100% { opacity: 1; transform: scaleY(1); }
+  96% { opacity: 0.1; transform: scaleY(0.2); }
+}
+.anim-blink {
+  animation: blink-eye 3.5s infinite;
+}
+
+@keyframes jiggle {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(-12deg); }
+  50% { transform: rotate(12deg); }
+  75% { transform: rotate(-6deg); }
+  100% { transform: rotate(0deg); }
+}
+.anim-jiggle { animation: jiggle 0.4s ease-in-out; }
+
+@keyframes fold-paper {
+  0% { transform: scaleY(1) skewX(0deg); }
+  50% { transform: scaleY(0.9) skewX(-2deg) translateY(-2px); }
+  100% { transform: scaleY(1) skewX(0deg); }
+}
+.anim-fold { animation: fold-paper 0.4s ease-in-out; }
+
+/* Timeline */
+.timeline-line {
+  position: absolute;
+  left: 21px;
+  top: 30px;
+  bottom: 30px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--border-default), var(--violet-border), var(--border-default));
+}
+
+.timeline-dot {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border-default);
+  z-index: 1;
+  position: relative;
+  transition: all 0.4s;
+}
+.timeline-item.active .timeline-dot {
+  background: var(--violet-soft);
+  border-color: var(--violet);
+  color: var(--violet-bright);
+  box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.15);
+}
+
+.timeline-item .timeline-content { transition: opacity 0.4s, transform 0.4s; }
+.timeline-item:not(.active) .timeline-content { opacity: 0.4; }
+.timeline-item.active .timeline-content { opacity: 1; }
+
+/* Scrollbars */
+.scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+.scroll-thin::-webkit-scrollbar-track { background: transparent; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Mobile Touch & Layout Responsive Helpers */
+@media (max-width: 767px) {
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .mobile-tab-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x mandatory;
+  }
+  .mobile-tab-scroll > * {
+    scroll-snap-align: start;
+  }
+}
+
+/* Shadcn dark tokens */
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+    --primary: 252 100% 68%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 252 100% 68%;
+    --radius: 0.875rem;
+  }
+}
+
+.font-mono-dm { font-family: 'DM Sans', sans-serif; }
+
+/* User requested bold weight to be exactly 600 */
+.font-bold, .font-semibold, .font-extrabold, .font-black, h1, h2, h3, h4, h5, h6, b, strong {
+  font-weight: 600 !important;
+}
+
+/* Original number weights */
+.num-bold { font-weight: 700 !important; }
+.num-extrabold { font-weight: 800 !important; }
+.num-black { font-weight: 900 !important; }
+
+@keyframes shine {
+  0% { transform: translateX(-150%) skewX(-20deg); }
+  20% { transform: translateX(200%) skewX(-20deg); }
+  100% { transform: translateX(200%) skewX(-20deg); }
+}
+.animate-shine {
+  animation: shine 4s ease-in-out infinite;
+}
+
+@keyframes eyeBlink {
+  0%, 86%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  88%, 90% {
+    transform: scaleY(0.08);
+  }
+  94%, 96% {
+    transform: scaleY(0.08);
+  }
+}
+.animate-eye-blink {
+  display: inline-block;
+  transform-origin: center center;
+  animation: eyeBlink 3.8s ease-in-out infinite;
+}
+
+
+/* ==========================================================================
+   MOBILE APP ARCHITECTURE RULE (iOS & Android Native App Experience):
+   - All mobile pages, forms, and wizard flows must be edge-to-edge full-bleed (p-0 at screen level).
+   - NEVER wrap mobile screens in nested cards, margins, or double container boxes (anti-box-in-a-box rule).
+   - Sticky headers must align flush to top-0 left-0 right-0 with border-b.
+   - Pinned action buttons must align flush to bottom-0 left-0 right-0 with border-t.
+   - Inner content containers use generous horizontal breathing room (px-4 or px-5) directly.
+   ========================================================================== */
+.mobile-app-shell {
+  width: 100%;
+  min-height: 100vh; min-height: var(--yb-vh, 100vh);
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Bottom-nav clearance.
+   The mobile bottom bar is 84px tall plus the device's safe-area inset, so a flat
+   pixel value leaves the last strip of every page hidden under the blur on notched
+   phones. Scoped below Tailwind's md breakpoint because this rule is emitted after
+   the utilities layer and would otherwise beat md:pb-8 at desktop widths, where the
+   bar isn't rendered at all. */
+@media (max-width: 767.98px) {
+  .mobile-nav-safe-pad {
+    padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px) + 16px); /* v348: bar is now 58px + inset + 4px (was 84px) */
+  }
+}
+@keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Session 37 — motion basics.
+   Phones: a page sliding in during navigation must never make the page scroll sideways. */
+@media (max-width: 767px) {
+  html, body { overflow-x: clip; }
+}
+/* Phone "reduce motion" on: the CSS enter/exit helpers become a plain quick fade. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-in, .animate-out {
+    --tw-enter-translate-x: 0; --tw-enter-translate-y: 0; --tw-enter-scale: 1; --tw-enter-rotate: 0;
+    --tw-exit-translate-x: 0; --tw-exit-translate-y: 0; --tw-exit-scale: 1; --tw-exit-rotate: 0;
+  }
+}
+
+/* Session 39 (M9): while the phone keyboard is open, scroll areas get extra room at the bottom
+   (--kb = keyboard height, set by src/lib/keyboardAware.js) so the field being typed in can move
+   above the keyboard instead of hiding under it. */
+html.kb-open #app-scroll-container.overflow-y-auto,
+html.kb-open body:not(:has(#app-scroll-container)) {
+  padding-bottom: var(--kb, 0px);
+}
+html.kb-open .kb-scroll {
+  padding-bottom: calc(var(--kb, 0px) + 16px) !important;
+}
+/* Session 40 (Ravi, Inbox search screenshot): iPhone moves fixed bottom bars up with the keyboard,
+   so the tab bar sat on top of the keyboard and covered the list. Hide it while typing. */
+html.kb-open #mobile-bottom-navigation {
+  display: none !important;
+}
+/* v513 (report #56 / #63): pinned Save / Submit / Continue bars of forms hide while typing — on a phone they sat
+   on top of the keyboard and covered the field (New campaign brief, KYC, Company details). They come back on close. */
+html.kb-open .yb-kb-hide {
+  display: none !important;
+}
+/* v348 (Ravi's iPhone, chat with keyboard open: big white gap between the message box and the keyboard).
+   The open chat box already ends exactly at the keyboard (--vvh / --vvtop), but the composer kept its
+   iPhone home-bar padding (env(safe-area-inset-bottom) + 6px ≈ 40px) — the home bar is under the
+   keyboard then, so that padding was just empty space. While typing it is a small fixed gap. */
+html.kb-open .chat-shell .chat-composer {
+  padding-bottom: 8px !important;
+}
+/* Bottom sheets with a field inside lift above the keyboard and scroll inside if tall. */
+html.kb-open [data-sheet="1"] {
+  margin-bottom: var(--kb, 0px);
+  max-height: calc(100dvh - var(--kb, 0px) - 24px);
+  overflow-y: auto;
+}
+
+/* Session 41 (Ravi: popups / slides jitter on phones). Blur behind moving or fading layers is the
+   heaviest thing a phone GPU can draw; on touch screens we drop it. Every blurred layer already has a
+   near-solid background colour, so it looks the same — it just stays smooth. Desktop keeps the blur. */
+@media (hover: none) and (pointer: coarse) {
+  [class*="backdrop-blur"],
+  [style*="backdrop-filter"],
+  .glass, .glass-card, .btn-secondary, .creator-niche-pill {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+/* Session 41: small light sweep across a badge ("FREE" on Express delivery). transform only. */
+.ybex-shine { overflow: hidden; isolation: isolate; }
+.ybex-shine::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.75) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: ybex-shine-sweep 2.4s ease-in-out infinite;
+}
+@keyframes ybex-shine-sweep { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .ybex-shine::after { animation: none; } }
+
+
+/* v330: visible-screen height for inline styles (minHeight: "var(--yb-vh, 100vh)"). Plain 100vh is taller
+   than the visible screen in phone browsers, so a step's bottom "Continue" sat under the browser toolbar. */
+:root { --yb-vh: 100vh; }
+@supports (height: 100dvh) { :root { --yb-vh: 100dvh; } }
+
+/* Session 43: inset helper for fixed layers (0 with the "default" iPhone bar). */
+:root { --yb-sat: env(safe-area-inset-top, 0px); --yb-flow-top: env(safe-area-inset-top, 0px); }
+/* v377 (Ravi: Play Store app — header under the clock): Android app drawn under the clock strip (native.js
+   androidStatusBarFallback) → the whole app moves down by the strip; fixed layers use --yb-sat. */
+html.yb-sb-fallback { --yb-sat: var(--yb-android-top, 28px); --yb-flow-top: 0px; } /* v468: in-page headers — the body already moved down */
+html.yb-sb-fallback body { padding-top: var(--yb-android-top, 28px); box-sizing: border-box; }
+html.yb-sb-fallback .app-shell { height: calc(100dvh - var(--yb-android-top, 28px)); }
+/* v475 (iOS QA #7/#8): with the body moved down, a full-height page was taller than the screen (Next button cut off,
+   page left scrolled after the keyboard). Full-height pages are as tall as the space under the clock (long pages
+   still scroll normally; keyboardAware.js no longer scrolls <body> and puts it back after typing). */
+html.yb-sb-fallback .min-h-screen { min-height: calc(100dvh - var(--yb-android-top, 0px)); }
+html.yb-sb-fallback .h-screen { height: calc(100dvh - var(--yb-android-top, 0px)); }
+/* v510 (iOS report #1: buttons cut under the home bar). The body is moved down by the clock strip, so every in-page
+   "full screen" height must be the space under it: the --yb-vh variable and Tailwind's [100dvh] classes too
+   (fixed layers start at the real top and keep the full height). */
+html.yb-sb-fallback { --yb-vh: calc(100dvh - var(--yb-android-top, 0px)); }
+html.yb-sb-fallback .min-h-\[100dvh\]:not(.fixed) { min-height: calc(100dvh - var(--yb-android-top, 0px)); }
+html.yb-sb-fallback .h-\[100dvh\]:not(.fixed) { height: calc(100dvh - var(--yb-android-top, 0px)); }
+html.yb-sb-fallback .max-h-\[100dvh\]:not(.fixed) { max-height: calc(100dvh - var(--yb-android-top, 0px)); }
+
+/* Session 43 (Ravi): UGC deadline clock — minute hand sweeps every 3 s, hour hand every 36 s. */
+.ybex-clock-min, .ybex-clock-hour { transform-origin: 12px 12px; transform-box: view-box; }
+.ybex-clock-min { animation: ybex-clock-spin 3s linear infinite; }
+.ybex-clock-hour { animation: ybex-clock-spin 36s linear infinite; }
+@keyframes ybex-clock-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ybex-clock-min, .ybex-clock-hour { animation: none; } }
+
+/* Session 43: small turning ring for "waiting for the other side" lines. */
+.ybex-wait-spin { animation: ybex-wait-spin 0.9s linear infinite; }
+@keyframes ybex-wait-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ybex-wait-spin { animation: none; } }
+
+/* Session 43 (Ravi: "kppppp…" ran out of the card): very long words break inside chat cards. */
+.chat-shell, .chat-shell * { overflow-wrap: anywhere; }
+
+/* Session 43 (Ravi: "scroll karte hue lag, phir stuck; neeche karo to upar jaata hai, pura page hilta hai").
+   The app scrolls one inner box (#app-scroll-container). The shell was 100vh tall, which on phones is
+   taller than the visible screen (browser bars), so the whole document could scroll a little too —
+   two scrollers fighting: the header + bottom bar moved, the browser bar hid / showed and resized
+   the page mid-swipe (lag, then "stuck"), and the swipe sometimes moved the other scroller (felt
+   reversed). Now the shell is exactly the visible height, the document itself never scrolls while
+   the app shell is on screen, and the inner box keeps its scroll (and bounce) to itself.
+   Older phones without dvh keep the plain h-screen shell and normal document scrolling. */
+@supports (height: 100dvh) {
+  .app-shell { height: 100dvh; }
+  html:has(.app-shell), body:has(.app-shell) {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+}
+#app-scroll-container {
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Session 43 (Ravi): onboarding steps slide + fade in instead of jumping. GPU-cheap (opacity +
+   transform only); the step wrapper is keyed so it replays on every step. */
+@keyframes ybStepIn { from { opacity: 0; transform: translate3d(22px, 0, 0); } to { opacity: 1; transform: none; } }
+.yb-step-in { animation: ybStepIn 300ms cubic-bezier(.22, 1, .36, 1) both; will-change: opacity, transform; }
+@media (prefers-reduced-motion: reduce) { .yb-step-in { animation: none; } }
+
+/* Session 43 (Ravi): one orchestrated entrance for the mobile landing hero. */
+@keyframes ybHeroUp { from { opacity: 0; transform: translate3d(0, 16px, 0); } to { opacity: 1; transform: none; } }
+@keyframes ybHeroPop { 0% { opacity: 0; transform: translate3d(0, 10px, 0) scale(.96); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+.yb-hero-card { animation: ybHeroUp 520ms 120ms cubic-bezier(.22,1,.36,1) both; }
+.yb-hero-chip { animation: ybHeroPop 520ms 340ms cubic-bezier(.34,1.56,.64,1) both; }
+.yb-role-card { animation: ybHeroUp 480ms both cubic-bezier(.22,1,.36,1); }
+.yb-role-card:nth-child(1) { animation-delay: 420ms; }
+.yb-role-card:nth-child(2) { animation-delay: 500ms; }
+@media (prefers-reduced-motion: reduce) {
+  .yb-hero-card, .yb-hero-chip, .yb-role-card { animation: none; }
+}
+
+/* Session 43 (Ravi): No in-app toasts or notification popups at the bottom of the screen on mobile (Android / iOS) */
+@media (max-width: 640px) {
+  [data-sonner-toaster] {
+    top: max(env(safe-area-inset-top, 0px), 14px) !important;
+    bottom: auto !important;
+    transform: none !important;
+  }
+  [data-sonner-toaster] [data-sonner-toast] {
+    margin-bottom: 0 !important;
+    margin-top: 8px !important;
+  }
+  #macos-toast, #permission-banner {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}
+
+
+
+/* v343: route fade (App.jsx <Page>). fill-mode backwards = no opacity left on the wrapper after it
+   ends, so popups inside a page always sit above the page footer and the bottom nav. */
+@keyframes ybPageIn { from { opacity: 0; } to { opacity: 1; } }
+.yb-page-in { animation-name: ybPageIn; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); animation-fill-mode: backwards; }
+@media (prefers-reduced-motion: reduce) { .yb-page-in { animation: none; } }
+/* v343: iPhone date / time boxes keep a built-in minimum width and run past the screen edge. */
+input[type="date"], input[type="time"], input[type="datetime-local"] { min-width: 0; max-width: 100%; }
+/* v343: landing page (phone) scrolls inside its own box — the browser page itself must not scroll or bounce, or the two
+   fight (page "stuck", screen moves up instead of scrolling). Same rule the app shell got in Session 43. */
+html:has([data-testid="landing-v2"]), body:has([data-testid="landing-v2"]) { height: 100%; overflow: hidden; overscroll-behavior: none; }
+
+/* v378 (Ravi: "teen teen nahi"): Explore creators on desktop — always 5 cards per row (4 on tablets), cards 3:4 */
+:root{--yb-explore-cols:repeat(4,minmax(0,1fr));}
+@media (min-width:1024px){:root{--yb-explore-cols:repeat(5,minmax(0,1fr));}}
+/* v378: narrow cards (5 per row on a small laptop) get compact text so name / followers / reach never overlap */
+.creator-card{container-type:inline-size;}
+@container (max-width: 230px){
+  .creator-overlay{padding:14px 12px 12px !important;}
+  .creator-overlay h3{font-size:14px !important;padding-right:44px !important;}
+  .creator-overlay .creator-stats > div:first-child, .creator-overlay .creator-stats > div:first-child strong{font-size:11px !important;}
+  .creator-location-row{gap:5px;}
+  .creator-location-row > span{font-size:9.5px !important;padding:1px 6px !important;}
+  .creator-location-row > div{font-size:9.5px !important;}
+  .creator-reach-block{right:12px !important;bottom:36px !important;}
+  .creator-reach-block > span:first-child{font-size:13px !important;}
+  .creator-reach-block > span:last-child{font-size:8px !important;letter-spacing:.02em !important;}
+}
+
+
+/* v391 (mobile QA): pinch-zoom is allowed (viewport no longer blocks it). iPhone zooms the page when an input under 16px gets focus,
+   so inputs are 16px there. */
+@supports (-webkit-touch-callout: none) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px !important; }
+}
+
+/* v391 (mobile QA): "full screen" pages = the visible height (dvh), not the taller 100vh that sits under phone browser bars. */
+@supports (height: 100dvh) {
+  .min-h-screen { min-height: 100dvh; }
+  .h-screen { height: 100dvh; }
+}
+
+/* v391 (mobile QA): landscape phones with a notch / punch-hole: keep content out of the cut-outs. */
+@media (orientation: landscape) and (max-height: 500px) {
+  body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); box-sizing: border-box; }
+}
+
+/* v452 (UI audit — "Transitions jo hone chahiye the"). Small shared motion helpers, opacity/transform
+   only, all off under reduced motion. Same feel as lib/motion.js (EASE_OUT, ~0.2s).
+   .yb-reveal   — content that appears in place: FAQ answers, tab panels, dropdowns, inline errors.
+   .yb-sheet-up — a bottom sheet / full screen that has no Presence wrapper (enter only).
+   .yb-pop      — a centred popup that has no Presence wrapper (enter only).
+   .yb-fade     — the dim layer behind those popups / sheets.
+   .yb-grow     — a progress bar fills from the left instead of appearing at its final width. */
+@keyframes ybReveal { from { opacity: 0; transform: translate3d(0, -4px, 0); } to { opacity: 1; transform: none; } }
+@keyframes ybSheetUp { from { opacity: 0; transform: translate3d(0, 28px, 0); } to { opacity: 1; transform: none; } }
+@keyframes ybPop { from { opacity: 0; transform: translate3d(0, 8px, 0) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes ybFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ybGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.yb-reveal { animation: ybReveal 200ms cubic-bezier(.22, 1, .36, 1) both; }
+.yb-sheet-up { animation: ybSheetUp 280ms cubic-bezier(.32, .72, 0, 1) both; }
+.yb-pop { animation: ybPop 220ms cubic-bezier(.22, 1, .36, 1) both; }
+.yb-fade { animation: ybFade 200ms ease-out both; }
+.yb-grow { transform-origin: left center; animation: ybGrow 600ms cubic-bezier(.22, 1, .36, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .yb-reveal, .yb-sheet-up, .yb-pop, .yb-grow, .yb-fade { animation: none; }
+}
+/* Hover colour changes ease instead of snapping (130 buttons had no transition). Colour only — never
+   opacity/transform, so framer-motion buttons are not slowed down. Any transition-* class still wins. */
+@layer base {
+  button, a, [role="button"], summary {
+    transition-property: color, background-color, border-color, box-shadow;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(.22, 1, .36, 1);
+  }
+}
+/* Tap feedback on phones: a press dims the button a little (2,513 buttons, only 279 had a press style). */
+@media (hover: none) and (pointer: coarse) {
+  button:not(:disabled):active, [role="button"]:active, a[class*="rounded"]:active {
+    filter: brightness(.94);
+  }
+}
+
+/* v453: photo fade-in (watchImage in src/lib/motion.js). Only images still downloading get .yb-img-wait. */
+img.yb-img-wait { opacity: 0; }
+@keyframes ybImgIn { from { opacity: 0; } to { opacity: 1; } }
+img.yb-img-in { animation: ybImgIn 200ms ease-out both; }
+@media (prefers-reduced-motion: reduce) { img.yb-img-wait { opacity: 1; } img.yb-img-in { animation: none; } }
+
+/* v454: creator profile sub-screens (Creator info, Rate cards, KYC…) slide in like the brand profile pages.
+   Ends at transform:none so fixed save bars inside are back on the screen edge once it settles. */
+@keyframes ybScreenIn { from { transform: translate3d(28%, 0, 0); opacity: .4; } to { transform: none; opacity: 1; } }
+.yb-screen-in { animation: ybScreenIn 260ms cubic-bezier(.32, .72, 0, 1) both; }
+@media (prefers-reduced-motion: reduce) { .yb-screen-in { animation: none; } }
+
+/* v463 (ref 2k "FAQ · height + arrow 0.22s"): an answer opens by growing its height (content below slides, never jumps).
+   <div className={`yb-collapse ${open ? "is-open" : ""}`}><div>…answer…</div></div> */
+.yb-collapse { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 220ms cubic-bezier(.22, 1, .36, 1), opacity 220ms ease; opacity: 0; }
+.yb-collapse.is-open { grid-template-rows: 1fr; opacity: 1; }
+.yb-collapse > * { overflow: hidden; min-height: 0; }
+@media (prefers-reduced-motion: reduce) { .yb-collapse { transition: none; } }
+
+/* v510 (iOS report #4): logged-out pages in the app — the floating nav sat behind the Dynamic Island and showed
+   "Get Ybex" (download the app) inside the app itself. */
+html.yb-native [data-testid="main-header"] { top: calc(var(--yb-sat, env(safe-area-inset-top, 0px)) + 8px) !important; }
+html.yb-native [data-testid="nav-signup"] { display: none !important; }
+/* v510 (iOS report #45: grey box flashed on every tap — felt like a website; #49: long-press on a photo opened
+   "Save to Photos / Share"). Inside the store apps only; text in chats can still be selected and copied. */
+html.yb-native, html.yb-native * { -webkit-tap-highlight-color: transparent; }
+html.yb-native img { -webkit-touch-callout: none; -webkit-user-drag: none; }
+/* v510 (iOS report #41: 8.5–9.5px labels — "VERIFICATION PENDING", "LIVE", "Avg reach", "BETA" — were hard to read on
+   iPhone). Phones: the smallest Tailwind sizes become 10.5px. */
+@media (max-width: 640px) {
+  .text-\[8px\], .text-\[8\.5px\], .text-\[9px\], .text-\[9\.5px\] { font-size: 10.5px !important; }
+}
+
+/* v513 (report #84): Brand Home "Meet creators" cards float with a CSS animation (GPU), paused while Eva or a popup
+   covers Home, and not at all for people who ask for less motion. */
+@keyframes ybMeetFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(var(--yb-float, -6px)); } }
+.yb-meet-float { animation-name: ybMeetFloat; animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+html.yb-eva-open .yb-meet-float, body:has([aria-modal="true"]) .yb-meet-float { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .yb-meet-float { animation: none; } }
+/* v514 (report #42): "change photo" overlays appeared only on mouse hover — on a phone they never showed. On touch
+   screens they are a small band at the bottom of the photo, always visible. */
+@media (hover: none) and (pointer: coarse) {
+  .yb-touch-show { opacity: 1 !important; top: auto !important; height: 34% !important; }
+}
+/* v515 (report #85): the closed Eva panel kept its float / blink / cursor animations running out of sight */
+[data-testid="feedback-chat"][aria-hidden="true"], [data-testid="feedback-chat"][aria-hidden="true"] * { animation-play-state: paused !important; }
+/* v515 (report #58 / #59): on 320–370px phones (or large display size) the Home banner keeps one subtitle line so the
+   title and the call-to-action never overlap or get cut. */
+@media (max-width: 370px) { .yb-banner-sub { -webkit-line-clamp: 1 !important; line-clamp: 1 !important; } }
+
+/* ── v517: "premium feel" list (Ravi, 5 Dec) ─────────────────────────────────────────────────────────────────
+   1. Every button answers the moment a finger lands: a 0.97 press while held. Uses the
+      separate `scale` property, so buttons placed with transform (centred FABs, sliders) never jump. Buttons
+      that already have their own press (Tailwind active:scale-*) keep theirs. */
+@media (hover: none) and (pointer: coarse) {
+  /* (no transition set here — it would override each button's own transitions; the press itself is instant) */
+  button:not(:disabled):not([data-no-press]):active, [role="button"]:not([aria-disabled="true"]):not([data-no-press]):active {
+    scale: .97;
+  }
+  /* 2. App, not website: no text selection / "Copy · Look up" bubble when a button, tab or link is long-pressed */
+  button, [role="button"], [role="tab"], a, nav, label, #mobile-bottom-navigation {
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+  img { -webkit-touch-callout: none; }
+}
+/* 3. Money lines up: ₹ amounts and counts use same-width digits */
+body { font-variant-numeric: tabular-nums; }
+/* 4. Phone set to "Reduce Motion": every animation / transition becomes instant */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important; scroll-behavior: auto !important;
+  }
+}
+/* v518: shared-element moves (lib/motion heroNavigate) — the parts on the new screen that cards morph into */
+[data-vt-dest="logo"] { view-transition-name: yb-logo; }
+[data-vt-dest="title"] { view-transition-name: yb-title; }
+[data-vt-dest="avatar"] { view-transition-name: yb-avatar; }
+::view-transition-group(*) { animation-duration: .32s; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
